@@ -6,9 +6,9 @@ from budget_app.models import AuditLog, Reconciliation, ReconciliationStatus
 class ReconciliationService:
     @transaction.atomic
     def confirm(self, reconciliation: Reconciliation, actor_id: str) -> Reconciliation:
-        before = {"status": reconciliation.status}
+        before = {"status": reconciliation.status, "confirmed_by_id": reconciliation.confirmed_by_id}
         reconciliation.status = ReconciliationStatus.CONFIRMED
-        reconciliation.confirmed_by_id = reconciliation.confirmed_by_id or actor_id
+        reconciliation.confirmed_by_id = actor_id
         reconciliation.save(update_fields=["status", "confirmed_by_id", "unpaid_amount", "updated_at"])
         AuditLog.objects.create(
             actor_id=actor_id,
@@ -16,6 +16,6 @@ class ReconciliationService:
             entity_type="Reconciliation",
             entity_id=str(reconciliation.id),
             before=before,
-            after={"status": reconciliation.status},
+            after={"status": reconciliation.status, "confirmed_by_id": reconciliation.confirmed_by_id},
         )
         return reconciliation

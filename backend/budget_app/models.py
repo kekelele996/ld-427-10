@@ -49,7 +49,7 @@ class BudgetSheet(TimestampedModel):
 
     @property
     def available_balance(self) -> Decimal:
-        return self.total_amount - self.spent_amount + self.frozen_amount
+        return self.total_amount - self.spent_amount - self.frozen_amount
 
     def __str__(self) -> str:
         return f"{self.project_id}:{self.name}"

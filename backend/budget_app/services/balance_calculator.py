@@ -8,7 +8,7 @@ from budget_app.models import BudgetItem, BudgetSheet, ExpenseRecord, ExpenseSta
 class BalanceCalculator:
     def recalculate_item(self, item: BudgetItem) -> BudgetItem:
         approved_total = (
-            ExpenseRecord.objects.filter(budget_item=item, status=ExpenseStatus.PAID)
+            ExpenseRecord.objects.filter(budget_item=item, status__in=[ExpenseStatus.APPROVED, ExpenseStatus.PAID])
             .aggregate(total=Sum("amount"))
             .get("total")
             or Decimal("0.00")
